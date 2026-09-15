@@ -4,7 +4,8 @@
 THEME_NAME = kfc-theme
 BUILD_DIR = build
 DIST_DIR = dist
-ZIP_FILE = $(THEME_NAME).zip
+VERSION = $(shell grep "Version:" style.css | sed -E 's/.*Version: ([0-9]+\.[0-9]+\.[0-9]+).*/\1/')
+ZIP_FILE = $(THEME_NAME)-$(VERSION).zip
 
 # Files and directories to include in the theme package
 INCLUDE_FILES = \
@@ -18,7 +19,8 @@ INCLUDE_DIRS = \
 	templates \
 	parts \
 	patterns \
-	assets
+	assets \
+	plugin-update-checker
 
 # Files and patterns to exclude
 EXCLUDE_PATTERNS = \

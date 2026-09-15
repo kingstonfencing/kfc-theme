@@ -14,6 +14,17 @@ if ( file_exists( WP_PLUGIN_DIR . '/course-booker/includes/course-attribute-help
 	require_once WP_PLUGIN_DIR . '/course-booker/includes/course-attribute-helpers.php';
 }
 
+require_once get_template_directory() . '/plugin-update-checker/plugin-update-checker.php';
+if ( defined( 'KFC_GITHUB_PAT' ) ) {
+	$kfc_theme_update_checker = YahnisElsts\PluginUpdateChecker\v5\PucFactory::buildUpdateChecker(
+		'https://github.com/pnetherwood/kfc-theme/',
+		__FILE__,
+		'kfc-theme'
+	);
+	$kfc_theme_update_checker->setAuthentication( KFC_GITHUB_PAT );
+	$kfc_theme_update_checker->getVcsApi()->enableReleaseAssets();
+}
+
 /**
  * Theme setup
  */
