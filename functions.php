@@ -17,7 +17,7 @@ if ( file_exists( WP_PLUGIN_DIR . '/course-booker/includes/course-attribute-help
 require_once get_template_directory() . '/plugin-update-checker/plugin-update-checker.php';
 if ( defined( 'KFC_GITHUB_PAT' ) ) {
 	$kfc_theme_update_checker = YahnisElsts\PluginUpdateChecker\v5\PucFactory::buildUpdateChecker(
-		'https://github.com/pnetherwood/kfc-theme/',
+		'https://github.com/kingstonfencing/kfc-theme/',
 		__FILE__,
 		'kfc-theme'
 	);
@@ -567,6 +567,11 @@ function kfc_optimize_payment_scripts() {
  */
 add_filter( 'script_loader_tag', 'kfc_filter_paypal_sdk', 10, 3 );
 function kfc_filter_paypal_sdk( $tag, $handle, $src ) {
+	// Front end only; admin pages (e.g. PayPal settings) need the PayPal SDKs.
+	if ( is_admin() ) {
+		return $tag;
+	}
+
 	// Define pages where PayPal SDK is needed
 	$is_shop_page = is_checkout() || is_cart() || is_shop() || is_product() || is_page( 'courses' );
 
@@ -624,6 +629,12 @@ function kfc_disable_paypal_plugin_assets() {
  */
 add_action( 'wp_print_scripts', 'kfc_remove_paypal_inline_scripts', 999 );
 function kfc_remove_paypal_inline_scripts() {
+	// wp_print_scripts also fires in wp-admin; never strip PayPal's admin scripts
+	// (doing so blanks the PayPal settings page).
+	if ( is_admin() ) {
+		return;
+	}
+
 	$is_shop_page = is_checkout() || is_cart() || is_shop() || is_product() || is_page( 'courses' );
 
 	if ( ! $is_shop_page ) {
